@@ -8,9 +8,13 @@ export const users = [
 ];
 
 export const courses = [
-  { id: 1, name: 'Introdução à Programação', description: 'Lógica e algoritmos.', capacity: 5 },
-  { id: 2, name: 'Bases de Dados', description: 'Modelação e SQL.', capacity: 3 },
-  { id: 3, name: 'Redes de Computadores', description: 'Fundamentos de redes.', capacity: 25 },
+  { id: 1, name: 'Engenharia de Sistemas Informáticos', description: 'Licenciatura · Tecnologia. Regime diurno e pós-laboral.', capacity: 5 },
+  { id: 2, name: 'Sistemas de Informação e Tecnologias de Programação', description: 'CTeSP · Tecnologia.', capacity: 3 },
+  { id: 3, name: 'Engenharia e Desenvolvimento de Jogos Digitais', description: 'Licenciatura · Tecnologia.', capacity: 25 },
+  { id: 4, name: 'Design Gráfico', description: 'Licenciatura · Design.', capacity: 30 },
+  { id: 5, name: 'Gestão de Atividades Turísticas', description: 'Licenciatura · Hotelaria e Turismo.', capacity: 30 },
+  { id: 6, name: 'Aplicações Móveis', description: 'CTeSP · Tecnologia.', capacity: 20 },
+  { id: 7, name: 'Redes e Segurança Informática', description: 'CTeSP · Tecnologia.', capacity: 20 },
 ];
 
 export const enrollments = [
