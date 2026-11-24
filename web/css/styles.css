@@ -29,3 +29,9 @@ table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 td.num, th.num { text-align: right; }
 .full { color: var(--danger); font-weight: 600; }
+
+a { color: var(--accent); }
+.nav { display: flex; gap: 1rem; margin: 0 auto 0 1.5rem; }
+select { padding: .5rem; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; }
+.filters { display: flex; gap: 1rem; flex-wrap: wrap; align-items: end; }
+.filters label { margin-top: 0; }

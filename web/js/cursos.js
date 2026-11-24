@@ -24,7 +24,12 @@ function render() {
   body.replaceChildren();
   for (const c of courses) {
     const tr = document.createElement('tr');
-    tr.append(cell(c.name), cell(c.description), cell(c.capacity, 'num'), cell(c.enrolled, 'num'),
+    const nameCell = document.createElement('td');
+    const link = document.createElement('a');
+    link.href = `curso.html?id=${c.id}`;
+    link.textContent = c.name;
+    nameCell.append(link);
+    tr.append(nameCell, cell(c.description), cell(c.capacity, 'num'), cell(c.enrolled, 'num'),
       cell(c.vacancies === 0 ? 'Completo' : c.vacancies, c.vacancies === 0 ? 'num full' : 'num'));
     const actions = document.createElement('td');
     const edit = document.createElement('button');

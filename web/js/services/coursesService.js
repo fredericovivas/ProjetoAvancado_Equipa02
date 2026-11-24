@@ -1,14 +1,14 @@
-// Camada de dados. Por agora devolve dados simulados em memória.
-// Quando a API existir, só este ficheiro muda (fetch aos endpoints); o resto da app fica igual.
+// Camada de dados. Por agora usa dados simulados em memória.
+// Quando a API existir, só este ficheiro e o enrollmentsService mudam (fetch aos endpoints).
+import { courses, enrollments } from './mockData.js';
 
-let courses = [
-  { id: 1, name: 'Introdução à Programação', description: 'Lógica e algoritmos.', capacity: 20, enrolled: 18 },
-  { id: 2, name: 'Bases de Dados', description: 'Modelação e SQL.', capacity: 15, enrolled: 15 },
-  { id: 3, name: 'Redes de Computadores', description: 'Fundamentos de redes.', capacity: 25, enrolled: 4 },
-];
-let nextId = 4;
+let nextId = courses.length + 1;
 
-const withVacancies = (c) => ({ ...c, vacancies: c.capacity - c.enrolled });
+const countEnrolled = (courseId) => enrollments.filter((e) => e.courseId === courseId).length;
+const withStats = (c) => {
+  const enrolled = countEnrolled(c.id);
+  return { ...c, enrolled, vacancies: c.capacity - enrolled };
+};
 const simulateLatency = (value) => new Promise((resolve) => setTimeout(() => resolve(structuredClone(value)), 150));
 
 export function validateCourse(data, enrolled = 0) {
@@ -25,22 +25,28 @@ export function validateCourse(data, enrolled = 0) {
 }
 
 export function listCourses() {
-  return simulateLatency(courses.map(withVacancies));
+  return simulateLatency(courses.map(withStats));
+}
+
+export function getCourse(id) {
+  const course = courses.find((c) => c.id === id);
+  if (!course) return Promise.reject({ status: 404, errors: { _: 'Curso não encontrado.' } });
+  return simulateLatency(withStats(course));
 }
 
 export function createCourse(data) {
   const errors = validateCourse(data);
   if (Object.keys(errors).length) return Promise.reject({ status: 400, errors });
-  const course = { id: nextId++, name: data.name.trim(), description: data.description.trim(), capacity: Number(data.capacity), enrolled: 0 };
+  const course = { id: nextId++, name: data.name.trim(), description: data.description.trim(), capacity: Number(data.capacity) };
   courses.push(course);
-  return simulateLatency(withVacancies(course));
+  return simulateLatency(withStats(course));
 }
 
 export function updateCourse(id, data) {
   const course = courses.find((c) => c.id === id);
   if (!course) return Promise.reject({ status: 404, errors: { _: 'Curso não encontrado.' } });
-  const errors = validateCourse(data, course.enrolled);
+  const errors = validateCourse(data, countEnrolled(id));
   if (Object.keys(errors).length) return Promise.reject({ status: 400, errors });
   Object.assign(course, { name: data.name.trim(), description: data.description.trim(), capacity: Number(data.capacity) });
-  return simulateLatency(withVacancies(course));
+  return simulateLatency(withStats(course));
 }
