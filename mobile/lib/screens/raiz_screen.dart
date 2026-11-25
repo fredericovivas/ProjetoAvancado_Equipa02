@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/sessao.dart';
 import '../providers/cursos_provider.dart';
+import '../providers/inscricoes_provider.dart';
 import '../providers/sessao_provider.dart';
 import 'login_screen.dart';
 import 'shell_screen.dart';
@@ -18,6 +19,7 @@ class RaizScreen extends ConsumerWidget {
         // Sessão terminada ou expirada: volta ao início e limpa os dados.
         Navigator.of(context).popUntil((rota) => rota.isFirst);
         ref.invalidate(cursosProvider);
+        ref.invalidate(inscricoesProvider);
       }
     });
 
