@@ -11,6 +11,14 @@ class Curso {
     required this.vagas,
   });
 
+  factory Curso.fromJson(Map<String, dynamic> json) => Curso(
+    id: json['id'] as int,
+    nome: json['nome'] as String,
+    descricao: (json['descricao'] as String?) ?? '',
+    capacidade: json['capacidade'] as int,
+    vagas: json['vagas'] as int,
+  );
+
   final int id;
   final String nome;
   final String descricao;

@@ -20,3 +20,10 @@ Consulta de cursos e gestão de inscrições, sempre através da API.
 
 ## Verificações
 `flutter analyze` e `flutter test`.
+
+## Dados de exemplo e API
+Por defeito, a app usa dados de exemplo (sem rede). Para a ligar à API:
+`flutter run -d <id> --dart-define=API_URL=https://endereco:porta`
+
+Falhas de comunicação (sem rede, tempo esgotado, sessão expirada, erro do serviço)
+são tratadas em `lib/repositories/repositorio_http.dart` e mostram mensagens claras.

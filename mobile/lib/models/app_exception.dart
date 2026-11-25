@@ -4,10 +4,13 @@ enum TipoErro {
   tempoEsgotado,
   naoAutenticado,
   credenciaisInvalidas,
+  semPermissao,
   naoEncontrado,
   inscricaoDuplicada,
   semVagas,
+  conflito,
   pedidoInvalido,
+  erroServidor,
   desconhecido,
 }
 
