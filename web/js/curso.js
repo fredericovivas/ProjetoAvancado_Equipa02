@@ -1,17 +1,14 @@
 import { getCourse } from './services/coursesService.js';
 import { listEnrollmentsByCourse, cancelEnrollment } from './services/enrollmentsService.js';
+import { requireSession } from './session.js';
+import { notify } from './ui.js';
 
-if (!sessionStorage.getItem('session')) window.location.replace('index.html');
+requireSession();
 
 const courseId = Number(new URLSearchParams(window.location.search).get('id'));
 const statusEl = document.getElementById('status');
 const enrollStatus = document.getElementById('enrollments-status');
 const body = document.getElementById('enrollments-body');
-
-document.getElementById('logout').addEventListener('click', () => {
-  sessionStorage.removeItem('session');
-  window.location.href = 'index.html';
-});
 
 function cell(text) {
   const td = document.createElement('td');
@@ -34,6 +31,7 @@ function renderEnrollments(list) {
       try {
         await cancelEnrollment(e.id);
         await load();
+        notify('Inscrição cancelada.');
       } catch {
         enrollStatus.textContent = 'Não foi possível cancelar a inscrição. Tente novamente.';
       }

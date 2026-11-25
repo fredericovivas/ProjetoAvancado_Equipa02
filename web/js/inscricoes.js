@@ -2,6 +2,7 @@ import { requireSession } from './session.js';
 import { listCourses } from './services/coursesService.js';
 import { listParticipants } from './services/usersService.js';
 import { listEnrollments, cancelEnrollment } from './services/enrollmentsService.js';
+import { notify, bindSearch, makeSortable } from './ui.js';
 
 requireSession();
 
@@ -9,6 +10,8 @@ const body = document.getElementById('enrollments-body');
 const statusEl = document.getElementById('status');
 const courseSelect = document.getElementById('filter-course');
 const userSelect = document.getElementById('filter-user');
+const refreshSearch = bindSearch(document.getElementById('search'), body, statusEl);
+makeSortable(document.getElementById('enrollments-table'));
 
 function cell(text) {
   const td = document.createElement('td');
@@ -42,6 +45,7 @@ async function load() {
         try {
           await cancelEnrollment(e.id);
           await load();
+          notify('Inscrição cancelada.');
         } catch {
           statusEl.textContent = 'Não foi possível cancelar a inscrição. Tente novamente.';
         }
@@ -51,6 +55,7 @@ async function load() {
       body.append(tr);
     }
     statusEl.textContent = list.length ? '' : 'Não há inscrições para os filtros escolhidos.';
+    refreshSearch();
   } catch {
     statusEl.textContent = 'Não foi possível carregar as inscrições. Tente novamente dentro de instantes.';
   }
