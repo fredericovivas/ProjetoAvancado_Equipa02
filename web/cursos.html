@@ -9,18 +9,29 @@
 <body>
   <header class="bar">
     <strong>Gestão de Cursos</strong>
-    <nav class="nav"><a href="cursos.html">Cursos</a><a href="participantes.html">Participantes</a><a href="inscricoes.html">Inscrições</a></nav>
+    <nav class="nav" aria-label="Principal"><a href="painel.html">Painel</a><a href="cursos.html">Cursos</a><a href="participantes.html">Participantes</a><a href="inscricoes.html">Inscrições</a></nav>
     <button type="button" id="logout" class="ghost">Terminar sessão</button>
   </header>
 
   <main class="wrap">
     <section class="panel">
       <h2>Cursos</h2>
+      <div class="filters">
+        <div>
+          <label for="filter-type">Tipo de curso</label>
+          <select id="filter-type">
+            <option value="">Todos</option>
+            <option value="licenciatura">Licenciaturas</option>
+            <option value="ctesp">CTeSP</option>
+          </select>
+        </div>
+        <div class="grow"><label for="search">Pesquisar</label><input id="search" type="search" placeholder="Nome ou descrição"></div>
+      </div>
       <p id="status" class="muted" role="status">A carregar cursos…</p>
       <div class="scroll">
         <table>
           <thead>
-            <tr><th>Nome</th><th>Descrição</th><th>Capacidade</th><th>Inscritos</th><th>Vagas</th><th></th></tr>
+            <tr><th>Nome</th><th>Descrição</th><th class="num">Capacidade</th><th class="num">Inscritos</th><th class="num">Vagas</th><th></th></tr>
           </thead>
           <tbody id="courses-body"></tbody>
         </table>
@@ -35,6 +46,14 @@
         <label for="name">Nome</label>
         <input id="name" name="name" type="text">
         <p class="error" id="name-error" role="alert"></p>
+
+        <label for="type">Tipo</label>
+        <select id="type" name="type">
+          <option value="">Escolha o tipo…</option>
+          <option value="licenciatura">Licenciatura</option>
+          <option value="ctesp">CTeSP</option>
+        </select>
+        <p class="error" id="type-error" role="alert"></p>
 
         <label for="description">Descrição</label>
         <textarea id="description" name="description" rows="3"></textarea>

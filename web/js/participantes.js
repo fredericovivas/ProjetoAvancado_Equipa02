@@ -1,5 +1,6 @@
 import { requireSession } from './session.js';
 import { listParticipants } from './services/usersService.js';
+import { bindSearch, makeSortable } from './ui.js';
 
 requireSession();
 
@@ -21,6 +22,8 @@ try {
     body.append(tr);
   }
   statusEl.textContent = users.length ? '' : 'Ainda não há participantes registados.';
+  makeSortable(document.getElementById('users-table'));
+  bindSearch(document.getElementById('search'), body, statusEl)();
 } catch {
   statusEl.textContent = 'Não foi possível carregar os participantes. Tente novamente dentro de instantes.';
 }
