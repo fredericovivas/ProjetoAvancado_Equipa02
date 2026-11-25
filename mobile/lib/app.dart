@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'screens/inicio_screen.dart';
+import 'screens/raiz_screen.dart';
 
 class GestaoCursosApp extends StatelessWidget {
   const GestaoCursosApp({super.key});
@@ -23,7 +23,7 @@ class GestaoCursosApp extends StatelessWidget {
         ),
       ),
       themeMode: ThemeMode.system,
-      home: const InicioScreen(),
+      home: const RaizScreen(),
     );
   }
 }
