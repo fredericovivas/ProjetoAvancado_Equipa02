@@ -10,6 +10,20 @@ class Inscricao {
     required this.data,
   });
 
+  factory Inscricao.fromJson(Map<String, dynamic> json) => Inscricao(
+    id: json['id'] as int,
+    cursoId: json['cursoId'] as int,
+    cursoNome: json['cursoNome'] as String,
+    estado: _estadoDe(json['estado']),
+    data: DateTime.parse(json['data'] as String).toLocal(),
+  );
+
+  static EstadoInscricao _estadoDe(Object? valor) => switch (valor) {
+    'ativa' => EstadoInscricao.ativa,
+    'cancelada' => EstadoInscricao.cancelada,
+    _ => throw const FormatException('Estado de inscrição inválido'),
+  };
+
   final int id;
   final int cursoId;
   final String cursoNome;
