@@ -113,3 +113,6 @@ body.login { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
 }
 
 .wrap > p:empty { display: none; }
+
+td button { min-height: 2.25rem; margin: 0; padding: .2rem .9rem; }
+.login-form p a { font-weight: 600; }
