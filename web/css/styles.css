@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap");
 
 :root {
-  --brand: #00c53a;          /* verde do logótipo UPCN */
+  --brand: #00c53a;          /* verde do logótipo UPCA */
   --brand-hover: #00b034;
   --on-brand: #0e1f13;       /* texto sobre o verde: contraste 7:1 */
   --accent: #007a28;         /* verde para texto e ligações sobre fundo claro */
@@ -30,7 +30,7 @@ a { color: var(--accent); text-underline-offset: .2em; }
 body:has(> .bar) { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); align-items: start; min-height: 100vh; }
 .bar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 1.5rem; padding: 1.25rem 0 1.5rem 1rem; background: var(--brand); color: var(--on-brand); }
 .bar > strong { display: grid; gap: .5rem; font: 600 1.15rem/1.2 var(--display); letter-spacing: -.01em; }
-.bar > strong::before { content: ""; width: 4.5rem; height: 4.5rem; margin-left: -.25rem; background: url("../img/upcn.png") center / 165% no-repeat; }
+.bar > strong::before { content: ""; width: 4.5rem; height: 4.5rem; margin-left: -.25rem; background: url("../img/upca.png") center / 165% no-repeat; }
 .nav { display: flex; flex-direction: column; gap: .2rem; }
 .nav a { padding: .6rem 1rem; border-radius: .5rem 2rem 2rem .5rem; color: var(--on-brand); font-weight: 600; text-decoration: none; }
 .nav a:hover { background: rgba(14, 31, 19, .12); }
