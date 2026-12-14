@@ -24,3 +24,8 @@ export function listEnrollments({ courseId, userId } = {}) {
     .map((e) => ({ ...e, user: users.find((u) => u.id === e.userId), course: courses.find((c) => c.id === e.courseId) }));
   return simulateLatency(list);
 }
+
+// Mais tarde: GET /me/enrollments.
+export function listEnrollmentsByUser(userId) {
+  return listEnrollments({ userId });
+}
