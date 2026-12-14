@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>As minhas inscrições · Gestão de Cursos</title>
+  <link rel="icon" href="img/upcn.png" type="image/png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="bar">
+    <strong>Gestão de Cursos</strong>
+    <button type="button" id="logout" class="ghost">Terminar sessão</button>
+  </header>
+
+  <main class="wrap">
+    <p id="welcome" class="muted"></p>
+    <p id="status" class="muted" role="status">A carregar…</p>
+
+    <section class="panel">
+      <h2>As minhas inscrições</h2>
+      <p id="mine-status" class="muted" role="status"></p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Curso</th><th>Tipo</th><th>Inscrito em</th></tr></thead>
+          <tbody id="mine-body"></tbody>
+        </table>
+      </div>
+      <p class="muted small">Para se inscrever ou cancelar uma inscrição, use a aplicação móvel.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Cursos disponíveis</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Curso</th><th>Tipo</th><th>Estado</th></tr></thead>
+          <tbody id="courses-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="js/minhas-inscricoes.js"></script>
+</body>
+</html>

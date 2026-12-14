@@ -1,26 +1,50 @@
-# ProjetoAvancado_Equipa02
+# Web – Painel de administração
 
-Sistema Integrado de Gestão de Cursos e Inscrições. Projeto Avançado do CTeSP em Sistemas de Informação e Tecnologias de Programação (UPCA, 2026/2027). Grupo 02.
+Interface web de administração do Sistema Integrado de Gestão de Cursos e Inscrições.
 
-## Componentes
-| Pasta | Conteúdo |
-|---|---|
-| `web/` | Aplicação web de administração |
-| `api/` | API central e regras de negócio |
-| `mobile/` | Aplicação móvel para participantes (Flutter/Dart) |
-| `infrastructure/` | Ambiente de execução, configuração e procedimentos |
-| `tests/` | Testes e evidências |
-| `docs/` | Documentação técnica |
-| `presentation/` | Apresentação final |
+## Estado atual
+Protótipo funcional com **dados simulados em memória**. Ainda não comunica com a API.
+Os dados reaparecem nos valores iniciais sempre que a página é recarregada.
 
-## Documentação
-Ver a pasta `docs/`: ARCHITECTURE.md, API_DOCUMENTATION.md, SECURITY.md e OPERATIONS.md.
+## Funcionalidades
+**Administrador** (`admin@exemplo.pt`)
+- Cursos organizados por tipo (licenciaturas e CTeSP), com filtro: listar, criar e editar, com vagas calculadas
+- Detalhe do curso com lista de inscritos e cancelamento de inscrições
+- Participantes: lista com número de inscrições
+- Inscrições: lista geral com filtro por curso e por participante
 
-## Equipa
-António Sousa, Frederico Vivas, Guilherme Foz, Marcos Silva e Renato Silva. Docente e mentor: João Pereira.
+**Participante** (`ana@exemplo.pt`)
+- As minhas inscrições e estado de cada curso (inscrito, vagas ou completo), só leitura
+- Não acede às páginas de administração: é redirecionado para a sua área
 
-## Como contribuir
-Ver `CONTRIBUTING.md`.
+O login é simulado: confere só o email e **não verifica a palavra-passe**.
 
-## Estado
-Em arranque: estrutura criada. Tecnologias de Web e API por confirmar.
+## Como correr
+Requer Node.js.
+
+```
+cd web
+npm start
+```
+
+Abrir http://localhost:5173 e entrar com uma das contas de teste, com qualquer palavra-passe.
+
+## Estrutura
+```
+web/
+├── *.html              páginas
+├── css/styles.css      estilos (tema claro e escuro)
+└── js/
+    ├── *.js            lógica de cada página
+    ├── session.js      proteção das páginas e logout
+    └── services/       camada de dados
+```
+
+## Ligação à API
+Toda a comunicação com dados passa por `js/services/`. Quando a API existir, só estes ficheiros
+mudam (de dados simulados para `fetch`); as páginas ficam iguais. `mockData.js` deixa de ser usado.
+
+## Limitações conhecidas
+- Autenticação e autorização ainda não são reais.
+- Os dados não persistem entre recarregamentos.
+- Criar inscrições não faz parte da interface web (é feito pelo participante na app móvel).
