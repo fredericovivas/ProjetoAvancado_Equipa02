@@ -1,0 +1,8 @@
+.env
+dados/
+registos/
+copias/
+certs/
+*.pem
+*.key
+node_modules/
