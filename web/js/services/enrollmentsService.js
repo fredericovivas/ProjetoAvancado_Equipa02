@@ -29,3 +29,18 @@ export function listEnrollments({ courseId, userId } = {}) {
 export function listEnrollmentsByUser(userId) {
   return listEnrollments({ userId });
 }
+
+// Candidatura/inscrição do participante. Mais tarde: POST /courses/{id}/enrollments.
+export function createEnrollment(courseId, userId) {
+  const course = courses.find((c) => c.id === courseId);
+  if (!course) return Promise.reject({ status: 404, errors: { _: 'Curso não encontrado.' } });
+  if (enrollments.some((e) => e.courseId === courseId && e.userId === userId)) {
+    return Promise.reject({ status: 409, errors: { _: 'Já se candidatou a este curso.' } });
+  }
+  if (enrollments.filter((e) => e.courseId === courseId).length >= course.capacity) {
+    return Promise.reject({ status: 409, errors: { _: 'Este curso já não tem vagas.' } });
+  }
+  const enrollment = { id: Math.max(0, ...enrollments.map((e) => e.id)) + 1, courseId, userId, createdAt: new Date().toISOString() };
+  enrollments.push(enrollment);
+  return simulateLatency(enrollment);
+}

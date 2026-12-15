@@ -17,3 +17,22 @@ export function findUserByEmail(email) {
   if (!user) return Promise.reject({ status: 401, errors: { _: 'Credenciais inválidas. Verifique o email e tente novamente.' } });
   return simulateLatency(user);
 }
+
+export function validateRegistration(data) {
+  const errors = {};
+  if (!data.name || !data.name.trim()) errors.name = 'Indique o seu nome.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email || '')) errors.email = 'Indique um email válido.';
+  else if (users.some((u) => u.email.toLowerCase() === data.email.trim().toLowerCase())) errors.email = 'Já existe uma conta com este email.';
+  if (!data.password || data.password.length < 8) errors.password = 'A palavra-passe deve ter pelo menos 8 caracteres.';
+  if (data.confirm !== data.password) errors.confirm = 'As palavras-passe não coincidem.';
+  return errors;
+}
+
+// Criar conta simulada (perfil participante). Mais tarde: POST /auth/register.
+export function registerUser(data) {
+  const errors = validateRegistration(data);
+  if (Object.keys(errors).length) return Promise.reject({ status: 400, errors });
+  const user = { id: Math.max(...users.map((u) => u.id)) + 1, name: data.name.trim(), email: data.email.trim(), role: 'participant' };
+  users.push(user);
+  return simulateLatency(user);
+}
