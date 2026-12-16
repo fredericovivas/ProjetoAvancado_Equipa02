@@ -1,9 +1,16 @@
 // Participantes simulados. Mais tarde: GET /users.
 import { users, enrollments } from './mockData.js';
+import { api, useApi, mapRole } from './apiClient.js';
 
 const simulateLatency = (value) => new Promise((resolve) => setTimeout(() => resolve(structuredClone(value)), 150));
 
-export function listParticipants() {
+export async function listParticipants() {
+if (useApi()) { // a API não devolve o nº de inscrições: conta-se por participante
+return Promise.all((await api('GET', '/participantes')).map(async (p) => {
+const list = await api('GET', `/participantes/${p.id}/inscricoes`);
+return { id: p.id, name: p.nome, email: p.email, role: 'participant', enrollmentCount: list.filter((e) => e.estado === 'ativa').length };
+}));
+}
   const list = users
     .filter((u) => u.role === 'participant')
     .map((u) => ({ ...u, enrollmentCount: enrollments.filter((e) => e.userId === u.id).length }));
@@ -29,10 +36,32 @@ export function validateRegistration(data) {
 }
 
 // Criar conta simulada (perfil participante). Mais tarde: POST /auth/register.
-export function registerUser(data) {
+export async function registerUser(data) {
+if (useApi()) return registerViaApi(data);
   const errors = validateRegistration(data);
   if (Object.keys(errors).length) return Promise.reject({ status: 400, errors });
   const user = { id: Math.max(...users.map((u) => u.id)) + 1, name: data.name.trim(), email: data.email.trim(), role: 'participant' };
   users.push(user);
-  return simulateLatency(user);
+return simulateLatency({ userId: user.id, name: user.name, email: user.email, role: user.role });
+}
+
+
+const toSession = (r) => ({ userId: null, name: r.nome, email: r.email, role: mapRole(r.perfil), token: r.token });
+
+// Registo público: POST /auth/registo é uma PROPOSTA, ainda não existe na API.
+async function registerViaApi(data) {
+  if (data.confirm !== data.password) throw { status: 400, errors: { confirm: 'As palavras-passe não coincidem.' } };
+  try {
+    return toSession(await api('POST', '/auth/registo', { nome: data.name.trim(), email: data.email.trim(), password: data.password }));
+  } catch (err) {
+    if (err.status === 404) throw { status: 404, errors: { _: 'O registo de contas ainda não está disponível na API.' } };
+    throw err;
+  }
+}
+
+// Devolve a sessão a guardar. Na API: POST /auth/login (a palavra-passe é verificada no servidor).
+export async function login(email, password) {
+  if (useApi()) return toSession(await api('POST', '/auth/login', { email, password }));
+  const user = await findUserByEmail(email);
+  return { userId: user.id, name: user.name, email: user.email, role: user.role };
 }
