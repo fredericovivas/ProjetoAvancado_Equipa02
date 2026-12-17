@@ -1,6 +1,8 @@
 // Sessão simulada e proteção das páginas por perfil.
 // Mais tarde: validar o token da API e chamar POST /auth/logout.
 import { enhanceLayout } from './ui.js';
+import { logoutRemote } from './services/apiClient.js';
+
 
 const HOME = { admin: 'painel.html', participant: 'minhas-inscricoes.html' };
 
@@ -25,7 +27,8 @@ export function requireSession(role = 'admin') {
     window.location.replace(homeFor(session.role));
     return null;
   }
-  document.getElementById('logout')?.addEventListener('click', () => {
+  document.getElementById('logout')?.addEventListener('click', async () => {
+    await logoutRemote();
     sessionStorage.removeItem('session');
     window.location.href = 'index.html';
   });

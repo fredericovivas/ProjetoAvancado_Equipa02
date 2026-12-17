@@ -1,10 +1,11 @@
 import { requireSession } from './session.js';
 import { listCourses, createCourse, updateCourse } from './services/coursesService.js';
 import { notify, bindSearch } from './ui.js';
+import { semTipo } from './services/apiClient.js';
 
 requireSession();
 
-const GROUPS = { licenciatura: 'Licenciaturas', ctesp: 'CTeSP' };
+const GROUPS = { licenciatura: 'Licenciaturas', ctesp: 'CTeSP', curso: 'Cursos' };
 const body = document.getElementById('courses-body');
 const statusEl = document.getElementById('status');
 const filter = document.getElementById('filter-type');
@@ -12,6 +13,10 @@ const form = document.getElementById('course-form');
 const f = form.elements;
 const fields = ['name', 'type', 'description', 'capacity'];
 let courses = [];
+if (semTipo()) { // a API ainda não tem tipo de curso: esconder filtro e campo
+  filter.parentElement.hidden = true;
+  for (const el of document.querySelectorAll('label[for="type"], #type, #type-error')) el.hidden = true;
+}
 const refreshSearch = bindSearch(document.getElementById('search'), body, statusEl);
 
 function cell(text, className) {

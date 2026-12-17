@@ -2,6 +2,7 @@ import { requireSession } from './session.js';
 import { listCourses, COURSE_TYPES } from './services/coursesService.js';
 import { listEnrollmentsByUser, createEnrollment } from './services/enrollmentsService.js';
 import { notify, bindSearch } from './ui.js';
+import { semTipo } from './services/apiClient.js';
 
 const session = requireSession('participant');
 const statusEl = document.getElementById('status');
@@ -9,6 +10,7 @@ const coursesBody = document.getElementById('courses-body');
 const filter = document.getElementById('filter-type');
 const refreshSearch = bindSearch(document.getElementById('search'), coursesBody, document.getElementById('courses-status'));
 let courses = [];
+if (semTipo()) filter.parentElement.hidden = true; // a API ainda não tem tipo de curso
 let enrolledIds = new Set();
 
 function cell(text, className) {

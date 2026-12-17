@@ -1,27 +1,27 @@
-# Web – Painel de administração
+# Web – Painel de administração e área do participante
 
-Interface web de administração do Sistema Integrado de Gestão de Cursos e Inscrições.
-
-## Estado atual
-Protótipo funcional com **dados simulados em memória**. Ainda não comunica com a API.
-Os dados reaparecem nos valores iniciais sempre que a página é recarregada.
+Interface web do Sistema Integrado de Gestão de Cursos e Inscrições. Todos os dados vêm da API (pasta `api/`); a web não guarda dados próprios.
 
 ## Funcionalidades
-- Login e terminar sessão (simulados)
-- Cursos: listar, criar e editar, com vagas calculadas
-- Detalhe do curso com lista de inscritos e cancelamento de inscrições
-- Participantes: lista com número de inscrições
-- Inscrições: lista geral com filtro por curso e por participante
+- Início e fim de sessão (token da API).
+- Administrador: painel com estatísticas, cursos (listar, criar, editar), detalhe do curso com inscritos, participantes e inscrições (com cancelamento).
+- Participante: ver os cursos, candidatar-se e ver as suas inscrições.
 
 ## Como correr
-Requer Node.js.
+Requer Node.js e a API a funcionar (ver `api/README.md`).
 
+1. Na API: `ALLOW_HTTP=true` (só em desenvolvimento) e `CORS_ORIGIN=http://localhost:5173`.
+2. Na web:
 ```
 cd web
 npm start
 ```
+3. Abrir http://localhost:5173 e entrar com uma conta da API.
 
-Abrir http://localhost:5173 e entrar com qualquer email e palavra-passe (o login é simulado).
+## Configuração (`js/config.js`)
+- `API_URL`: endereço da API (`http://localhost:3443` em desenvolvimento; `https://<IP-da-VM>:3443` na máquina virtual, com o certificado aceite no browser).
+- `API_TEM_TIPO`: pôr `true` quando a API devolver o campo `tipo` (licenciatura/CTeSP) nos cursos.
+- `REGISTO_PUBLICO`: pôr `true` quando a API tiver `POST /auth/registo`.
 
 ## Estrutura
 ```
@@ -29,16 +29,12 @@ web/
 ├── *.html              páginas
 ├── css/styles.css      estilos (tema claro e escuro)
 └── js/
+    ├── config.js       ligação à API
     ├── *.js            lógica de cada página
-    ├── session.js      proteção das páginas e logout
-    └── services/       camada de dados
+    ├── session.js      proteção das páginas e fim de sessão
+    └── services/       pedidos à API (apiClient.js converte os campos)
 ```
 
-## Ligação à API
-Toda a comunicação com dados passa por `js/services/`. Quando a API existir, só estes ficheiros
-mudam (de dados simulados para `fetch`); as páginas ficam iguais. `mockData.js` deixa de ser usado.
-
 ## Limitações conhecidas
-- Autenticação e autorização ainda não são reais.
-- Os dados não persistem entre recarregamentos.
-- Criar inscrições não faz parte da interface web (é feito pelo participante na app móvel).
+- A API ainda não tem tipo de curso, registo público, lista global de inscrições nem contagem por participante; a web faz vários pedidos para obter estes dados.
+- Os participantes são criados na API (`POST /participantes`); a web ainda não tem ecrã para isso.
