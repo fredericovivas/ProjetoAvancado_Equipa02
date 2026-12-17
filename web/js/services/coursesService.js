@@ -19,7 +19,6 @@ const simulateLatency = (value) => new Promise((resolve) => setTimeout(() => res
 export function validateCourse(data, enrolled = 0) {
   const errors = {};
   if (!data.name || !data.name.trim()) errors.name = 'Indique o nome do curso.';
-  if (!Object.hasOwn(COURSE_TYPES, data.type)) errors.type = 'Escolha o tipo de curso.';
   if (!semTipo() && !Object.hasOwn(COURSE_TYPES, data.type)) errors.type = 'Escolha o tipo de curso.';
   if (!data.description || !data.description.trim()) errors.description = 'Indique uma descrição.';
   const capacity = Number(data.capacity);

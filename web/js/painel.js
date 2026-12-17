@@ -33,7 +33,7 @@ try {
   const full = courses.filter((c) => c.vacancies === 0).length;
 
   document.getElementById('kpis').append(
-    +    kpi('Cursos', courses.length, semTipo() ? '' : `${count('licenciatura')} licenciaturas · ${count('ctesp')} CTeSP`),
+    kpi('Cursos', courses.length, semTipo() ? '' : `${count('licenciatura')} licenciaturas · ${count('ctesp')} CTeSP`),
     kpi('Participantes', participants.length),
     kpi('Inscrições', enrollments.length),
     kpi('Ocupação global', capacity ? `${Math.round((enrolled / capacity) * 100)}%` : '0%', `${enrolled} de ${capacity} vagas`),
