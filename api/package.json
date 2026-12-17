@@ -7,7 +7,9 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "criar-admin": "node --env-file-if-exists=.env scripts/criar-admin.js",
+    "seed": "node --env-file-if-exists=.env scripts/seed.js",
     "backup": "node --env-file-if-exists=.env scripts/backup.js",
+    "verificar-copia": "node scripts/verificar-copia.js",
     "test": "node --test"
   }
 }

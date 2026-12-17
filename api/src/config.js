@@ -13,6 +13,7 @@ function lerConfig(env = process.env) {
     permitirHttp: env.ALLOW_HTTP === 'true',
     tokenTtlMin: ttl,
     corsOrigin: env.CORS_ORIGIN || '',
+    backupDir: env.BACKUP_DIR || 'copias',
   };
 }
 
