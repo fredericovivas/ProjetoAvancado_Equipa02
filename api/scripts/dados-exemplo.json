@@ -1,0 +1,18 @@
+{
+  "cursos": [
+    { "nome": "Engenharia de Sistemas Informáticos", "descricao": "Licenciatura · Tecnologia. Regime diurno e pós-laboral.", "capacidade": 5 },
+    { "nome": "Sistemas de Informação e Tecnologias de Programação", "descricao": "CTeSP · Tecnologia.", "capacidade": 3 },
+    { "nome": "Engenharia e Desenvolvimento de Jogos Digitais", "descricao": "Licenciatura · Tecnologia.", "capacidade": 25 },
+    { "nome": "Design Gráfico", "descricao": "Licenciatura · Design.", "capacidade": 30 },
+    { "nome": "Gestão de Atividades Turísticas", "descricao": "Licenciatura · Hotelaria e Turismo.", "capacidade": 30 },
+    { "nome": "Aplicações Móveis", "descricao": "CTeSP · Tecnologia.", "capacidade": 20 },
+    { "nome": "Redes e Segurança Informática", "descricao": "CTeSP · Tecnologia.", "capacidade": 20 }
+  ],
+  "participantes": [
+    { "nome": "Ana Silva", "email": "ana@exemplo.pt" },
+    { "nome": "Bruno Costa", "email": "bruno@exemplo.pt" },
+    { "nome": "Carla Mendes", "email": "carla@exemplo.pt" },
+    { "nome": "Diogo Faria", "email": "diogo@exemplo.pt" },
+    { "nome": "Eva Rocha", "email": "eva@exemplo.pt" }
+  ]
+}

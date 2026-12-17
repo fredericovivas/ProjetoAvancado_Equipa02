@@ -4,13 +4,13 @@ const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 const { lerConfig } = require('../src/config');
 
-const origem = lerConfig().dbPath;
+const { dbPath: origem, backupDir } = lerConfig();
 if (!fs.existsSync(origem)) {
   console.error(`Base de dados não encontrada: ${origem}`);
   process.exit(1);
 }
-fs.mkdirSync('copias', { recursive: true });
-const destino = path.join('copias', `cursos-${new Date().toISOString().replace(/[:.]/g, '-')}.db`);
+fs.mkdirSync(backupDir, { recursive: true });
+const destino = path.join(backupDir, `cursos-${new Date().toISOString().replace(/[:.]/g, '-')}.db`);
 const db = new DatabaseSync(origem);
 // VACUUM INTO produz uma cópia consistente mesmo com a API em execução
 db.prepare('VACUUM INTO ?').run(destino);

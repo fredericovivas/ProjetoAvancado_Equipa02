@@ -31,6 +31,15 @@ CREATE TABLE IF NOT EXISTS inscricao (
 CREATE UNIQUE INDEX IF NOT EXISTS ux_inscricao_ativa
   ON inscricao (id_utilizador, id_curso) WHERE estado = 'ativa';
 CREATE INDEX IF NOT EXISTS ix_inscricao_curso ON inscricao (id_curso, estado);
+-- Defesa em profundidade: a base recusa inscrições ativas acima da capacidade (RF14)
+CREATE TRIGGER IF NOT EXISTS tg_inscricao_capacidade
+BEFORE INSERT ON inscricao
+WHEN NEW.estado = 'ativa'
+ AND (SELECT COUNT(*) FROM inscricao WHERE id_curso = NEW.id_curso AND estado = 'ativa')
+     >= (SELECT capacidade FROM curso WHERE id_curso = NEW.id_curso)
+BEGIN
+  SELECT RAISE(ABORT, 'SEM_VAGAS');
+END;	
 CREATE TABLE IF NOT EXISTS sessao (
   token_hash    TEXT PRIMARY KEY,
   id_utilizador INTEGER NOT NULL REFERENCES utilizador(id_utilizador) ON DELETE CASCADE,
