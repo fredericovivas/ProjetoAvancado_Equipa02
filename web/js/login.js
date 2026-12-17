@@ -1,9 +1,11 @@
 // Login simulado. Será substituído pela chamada a POST /auth/login da API.
 import { homeFor } from './session.js';
 import { login } from './services/usersService.js';
+import { REGISTO_PUBLICO } from './config.js';
 
 
 const form = document.getElementById('login-form');
+document.getElementById('registo-link').hidden = !REGISTO_PUBLICO;
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();

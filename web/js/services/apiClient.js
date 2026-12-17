@@ -1,8 +1,7 @@
 // Cliente HTTP da API. Traduz os dados da API (português) para o formato que as páginas já usam.
 import { API_URL, API_TEM_TIPO } from '../config.js';
 
-export const useApi = () => Boolean(API_URL);
-export const semTipo = () => useApi() && !API_TEM_TIPO;
+export const semTipo = () => !API_TEM_TIPO;
 export const mapRole = (perfil) => (perfil === 'administrador' ? 'admin' : 'participant');
 
 export const mapCourse = (c) => ({
@@ -50,6 +49,5 @@ export async function api(method, path, body) {
 }
 
 export async function logoutRemote() {
-  if (!useApi()) return;
   try { await api('POST', '/auth/logout'); } catch { /* a sessão já não era válida */ }
 }

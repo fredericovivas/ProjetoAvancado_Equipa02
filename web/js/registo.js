@@ -1,6 +1,9 @@
 // Criar conta de participante. Depois de criada, a sessão é iniciada e segue para as candidaturas.
 import { registerUser } from './services/usersService.js';
 import { homeFor } from './session.js';
+import { REGISTO_PUBLICO } from './config.js';
+
+if (!REGISTO_PUBLICO) window.location.replace('index.html'); // a API ainda não tem registo público
 
 const form = document.getElementById('register-form');
 const FIELDS = ['name', 'email', 'password', 'confirm'];
