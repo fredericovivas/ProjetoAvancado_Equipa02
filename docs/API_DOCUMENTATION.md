@@ -1,75 +1,70 @@
 # Documentação da API
 
-> **Estado:** rascunho. Contrato proposto a partir das necessidades da aplicação móvel (T13 e T14), **a confirmar e completar pelo responsável pela API**. Onde diz "a definir", falta decisão.
+Estado: implementada; a confirmar pelo grupo.
 
 ## Visão geral
-- Formato: JSON em UTF-8 (`Content-Type: application/json; charset=utf-8`).
-- Comunicação por HTTPS (TLS) no ambiente de demonstração.
-- Endereço base: **a definir**. A app móvel recebe-o ao ser executada (`--dart-define=API_URL=...`).
-- Datas em ISO 8601 (UTC), por exemplo `2026-11-25T10:00:00Z`.
-- As vagas são calculadas pela API: capacidade menos inscrições ativas.
+- JSON em UTF-8. HTTPS (TLS).
+- Endereço base: `https://<IP-do-servidor>:3443` (porta configurável em `PORT`).
+  A app móvel recebe-o com `--dart-define=API_URL=...`.
+- Datas ISO 8601 (UTC), por exemplo `2026-11-25T10:00:00Z`.
+- Vagas = capacidade menos inscrições ativas (calculadas pela API).
+- Corpo máximo de um pedido: 16 KB.
 
 ## Autenticação e autorização
-- `POST /auth/login` devolve um token.
-- Os restantes pedidos enviam o cabeçalho `Authorization: Bearer <token>`.
-- A API verifica o perfil (administrador ou participante) em cada operação. Esconder funcionalidades na interface não substitui esta verificação.
+- `POST /auth/login` devolve um token; os restantes pedidos enviam `Authorization: Bearer <token>`.
+- O token expira ao fim de 480 minutos (`TOKEN_TTL_MIN`) ou no logout.
+- O perfil é verificado pela API em cada operação.
 - A app móvel guarda o token apenas em memória.
 
-## Convenções de resposta e códigos de erro
+## Códigos
 | Código | Significado |
 |---|---|
 | 200, 201, 204 | Sucesso |
 | 400 | Pedido inválido ou incompleto |
 | 401 | Sem sessão ou token inválido (no login: credenciais inválidas) |
-| 403 | Sem permissão para a operação |
+| 403 | Sem permissão |
 | 404 | Recurso não encontrado |
 | 409 | Conflito (ver `codigo`) |
-| 5xx | Erro do servidor |
+| 500 | Erro do servidor |
 
-Corpo de um erro:
+Erro: `{ "mensagem": "...", "codigo": "SEM_VAGAS" }`. `codigo` existe sempre nos 409:
+`SEM_VAGAS`, `INSCRICAO_DUPLICADA`, `CAPACIDADE_INSUFICIENTE`, `EMAIL_DUPLICADO`.
 
-```json
-{ "mensagem": "Texto claro para o utilizador", "codigo": "SEM_VAGAS" }
-```
+## Formatos
+- Curso: `{ "id": 1, "nome": "...", "descricao": "...", "capacidade": 20, "vagas": 8 }`
+- Inscrição: `{ "id": 7, "cursoId": 1, "cursoNome": "...", "estado": "ativa", "data": "...", "participanteId": 2, "participanteNome": "..." }`
+  (`estado`: `ativa` ou `cancelada`)
+- Participante: `{ "id": 2, "nome": "...", "email": "..." }`
 
-`mensagem` é opcional. Nos erros 409, `codigo` é obrigatório: `SEM_VAGAS` ou `INSCRICAO_DUPLICADA`.
+## Operações
+| Método e caminho | Perfil | Corpo | Sucesso | Erros próprios |
+|---|---|---|---|---|
+| POST /auth/login | público | `email`, `password` | 200 `nome`, `email`, `perfil`, `token` | 400, 401 |
+| POST /auth/logout | autenticado | — | 204 | |
+| GET /cursos | autenticado | — | 200 lista de cursos | |
+| GET /cursos/{id} | autenticado | — | 200 curso | 404 |
+| POST /cursos | administrador | `nome`, `descricao`, `capacidade` | 201 curso | 400 |
+| PUT /cursos/{id} | administrador | `nome`, `descricao`, `capacidade` (todos) | 200 curso | 400, 404, 409 CAPACIDADE_INSUFICIENTE |
+| GET /participantes | administrador | — | 200 lista | |
+| GET /participantes/{id} | administrador | — | 200 participante | 404 |
+| POST /participantes | administrador | `nome`, `email`, `password` (8 a 128) | 201 participante | 400, 409 EMAIL_DUPLICADO |
+| GET /inscricoes/minhas | participante | — | 200 lista | |
+| GET /cursos/{id}/inscricoes | administrador | — | 200 lista | 404 |
+| GET /participantes/{id}/inscricoes | administrador | — | 200 lista | 404 |
+| POST /inscricoes | participante | `cursoId` | 201 inscrição | 400, 403, 404, 409 |
+| POST /inscricoes | administrador | `cursoId`, `participanteId` | 201 inscrição | 400, 404, 409 |
+| POST /inscricoes/{id}/cancelar | participante (as suas) ou administrador | — | 204 | 404 |
 
-## Operações usadas pela aplicação móvel (perfil participante)
+Todas as operações não públicas podem devolver 401; as restritas a um perfil, 403.
 
-### POST /auth/login
-Perfil: público. Corpo: `{ "email": "...", "password": "..." }`.
-Resposta 200: `{ "nome": "...", "email": "...", "token": "..." }`.
-Erros: 400, 401.
+## Regras
+- A verificação de vagas e o registo são uma transação indivisível.
+- Uma só inscrição ativa por participante e curso.
+- Cancelar liberta a vaga. Cancelar de novo devolve 204 sem alterar nada.
+- Reinscrever cria um novo registo, preservando o histórico.
+- Um participante que tente cancelar uma inscrição alheia recebe 404.
+- Contas de participantes são criadas pelo administrador; o primeiro administrador com `npm run criar-admin`.
 
-### POST /auth/logout
-Perfil: autenticado. Resposta 204.
-
-### GET /cursos
-Perfil: autenticado. Resposta 200: lista de
-`{ "id": 1, "nome": "...", "descricao": "...", "capacidade": 20, "vagas": 8 }`.
-
-### GET /cursos/{id}
-Perfil: autenticado. Resposta 200: um curso, no formato acima. Erro: 404.
-
-### GET /inscricoes/minhas
-Perfil: participante. Resposta 200: lista de
-`{ "id": 7, "cursoId": 1, "cursoNome": "...", "estado": "ativa", "data": "2026-11-25T10:00:00Z" }`.
-O `estado` é `ativa` ou `cancelada`.
-
-### POST /inscricoes
-Perfil: participante. Corpo: `{ "cursoId": 1 }`. Resposta 201: a inscrição criada.
-Erros: 400, 404 (curso inexistente), 409 (`SEM_VAGAS` ou `INSCRICAO_DUPLICADA`).
-A verificação das vagas e o registo têm de ser uma operação indivisível, para que dois pedidos simultâneos pela última vaga não passem ambos.
-
-### POST /inscricoes/{id}/cancelar
-Perfil: participante (apenas as suas inscrições). Resposta 204.
-Erro: 404. Cancelar liberta a vaga.
-
-## Operações da aplicação web (perfil administrador)
-A definir pelos responsáveis pela API e pela web: criar e editar cursos, consultar participantes, consultar inscrições por curso e por participante, e registar ou cancelar inscrições em nome de participantes.
-
-## Pontos em aberto
-- Endereço base, porta e certificado TLS (como o telemóvel passa a confiar nele).
-- Confirmar caminhos e nomes de campos com a API real.
-- Como o administrador cria as contas de participantes.
-- Validade (expiração) do token.
+## Em aberto
+- Distribuição do certificado TLS pelos dispositivos de demonstração.
+- Confirmação do contrato pelos responsáveis pela web e pela app móvel.
