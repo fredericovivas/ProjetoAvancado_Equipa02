@@ -22,12 +22,22 @@ O Node 22 mostra um aviso de que o SQLite é experimental; é esperado.
 
     npm test
 
+## Dados de exemplo
+
+Definir `SEED_PASSWORD` na sessão do PowerShell (não guardar em ficheiro) e correr
+`npm run seed`. Cria cursos e participantes fictícios, sem duplicar.
+
 ## Registos, cópia de segurança e recuperação
 
-- Registos: `registos/api.log` (método, caminho, estado e duração; sem palavras-passe nem tokens).
-- Cópia: `npm run backup` cria um ficheiro em `copias/`.
-- Recuperação: parar a API; apagar `dados/cursos.db`, `cursos.db-wal` e `cursos.db-shm`;
-  copiar a cópia escolhida para `dados/cursos.db`; iniciar a API.
+- Registos: `registos/api.log`, ou `LOG_FILE` (sem palavras-passe nem tokens).
+- Cópia: `npm run backup` cria um ficheiro em `copias/`, ou em `BACKUP_DIR`.
+- Verificação: `npm run verificar-copia -- <ficheiro.db>` (integridade e contagens).
+- Recuperação: parar a API; apagar `cursos.db`, `cursos.db-wal` e `cursos.db-shm`;
+  copiar a cópia escolhida para o caminho de `DB_PATH`; verificar; iniciar a API.
+
+No PowerShell, se os scripts estiverem bloqueados, usar `npm.cmd` em vez de `npm`.
+As restantes variáveis estão em `.env.example`.
+A API está documentada em [`docs/API_DOCUMENTATION.md`](../docs/API_DOCUMENTATION.md).
 
 ## Aplicação móvel
 
