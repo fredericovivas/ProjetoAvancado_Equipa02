@@ -6,5 +6,3 @@ export const API_URL = 'http://localhost:3443';
 // A API ainda não tem o campo "tipo" nos cursos (licenciatura/CTeSP). Quando existir, mudar para true.
 export const API_TEM_TIPO = false;
 
-// A API ainda não tem registo público (POST /auth/registo). Quando existir, mudar para true.
-export const REGISTO_PUBLICO = false;
