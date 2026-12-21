@@ -26,6 +26,12 @@
 
     <section class="panel" id="enrollments-panel" hidden>
       <h2>Inscritos</h2>
+            <form id="enroll-form" class="row" novalidate>
+        <label for="enroll-user">Inscrever participante</label>
+        <select id="enroll-user"></select>
+        <button type="submit">Inscrever</button>
+      </form>
+      <p class="error" id="enroll-error" role="alert"></p>
       <p id="enrollments-status" class="muted" role="status"></p>
       <div class="scroll">
         <table>
