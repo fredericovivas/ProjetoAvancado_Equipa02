@@ -1,6 +1,6 @@
 import { requireSession } from './session.js';
 import { listCourses, COURSE_TYPES } from './services/coursesService.js';
-import { listEnrollmentsByUser, createEnrollment } from './services/enrollmentsService.js';
+import { listEnrollmentsByUser, createEnrollment, cancelEnrollment } from './services/enrollmentsService.js';
 import { notify, bindSearch } from './ui.js';
 import { semTipo } from './services/apiClient.js';
 
@@ -28,6 +28,19 @@ async function apply(course, button) {
     await load();
   } catch (err) {
     notify(err.errors?._ || 'Não foi possível submeter a candidatura. Tente novamente.', 'error');
+    button.disabled = false;
+  }
+}
+
+async function cancelMine(enrollment, button) {
+  if (!window.confirm(`Cancelar a candidatura a ${enrollment.course.name}?`)) return;
+  button.disabled = true;
+  try {
+    await cancelEnrollment(enrollment.id);
+    notify('Candidatura cancelada.');
+    await load();
+  } catch (err) {
+    notify(err.errors?._ || 'Não foi possível cancelar a candidatura. Tente novamente.', 'error');
     button.disabled = false;
   }
 }
@@ -67,7 +80,15 @@ async function load() {
     mineBody.replaceChildren();
     for (const e of mine) {
       const tr = document.createElement('tr');
-      tr.append(cell(e.course.name), cell(COURSE_TYPES[e.course.type]), cell(new Date(e.createdAt).toLocaleDateString('pt-PT')));
+      const action = document.createElement('td');
+      const cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.className = 'ghost';
+      cancel.textContent = 'Cancelar';
+      cancel.setAttribute('aria-label', `Cancelar candidatura a ${e.course.name}`);
+      cancel.addEventListener('click', () => cancelMine(e, cancel));
+      action.append(cancel);
+      tr.append(cell(e.course.name), cell(COURSE_TYPES[e.course.type]), cell(new Date(e.createdAt).toLocaleDateString('pt-PT')), action);
       mineBody.append(tr);
     }
     document.getElementById('mine-status').textContent = mine.length ? '' : 'Ainda não se candidatou a nenhum curso.';

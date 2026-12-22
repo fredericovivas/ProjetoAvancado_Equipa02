@@ -1,5 +1,6 @@
 import { getCourse } from './services/coursesService.js';
-import { listEnrollmentsByCourse, cancelEnrollment } from './services/enrollmentsService.js';
+import { listEnrollmentsByCourse, cancelEnrollment, createEnrollment } from './services/enrollmentsService.js';
+import { listAllParticipants } from './services/usersService.js';
 import { requireSession } from './session.js';
 import { notify } from './ui.js';
 
@@ -43,13 +44,41 @@ function renderEnrollments(list) {
   enrollStatus.textContent = list.length ? '' : 'Ainda não há inscritos neste curso.';
 }
 
+const enrollForm = document.getElementById('enroll-form');
+const enrollUser = document.getElementById('enroll-user');
+const enrollError = document.getElementById('enroll-error');
+
+function renderEnrollForm(course, list, people) {
+  const enrolled = new Set(list.map((e) => e.userId));
+  const available = people.filter((p) => !enrolled.has(p.id));
+  enrollUser.replaceChildren(new Option(available.length ? 'Escolha um participante' : 'Sem participantes disponíveis', ''));
+  for (const p of available) enrollUser.append(new Option(`${p.name} (${p.email})`, p.id));
+  const blocked = course.vacancies === 0 || !available.length;
+  enrollUser.disabled = blocked;
+  enrollForm.querySelector('button').disabled = blocked;
+  enrollError.textContent = course.vacancies === 0 ? 'O curso está completo.' : '';
+}
+
+enrollForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  enrollError.textContent = '';
+  if (!enrollUser.value) { enrollError.textContent = 'Escolha um participante.'; return; }
+  try {
+    await createEnrollment(courseId, Number(enrollUser.value));
+    notify('Participante inscrito.');
+    await load();
+  } catch (err) {
+    enrollError.textContent = err.errors?._ || 'Não foi possível inscrever o participante. Tente novamente.';
+  }
+});
+
 async function load() {
   if (!Number.isInteger(courseId) || courseId < 1) {
     statusEl.textContent = 'Curso inválido. Volte à lista e escolha um curso.';
     return;
   }
   try {
-    const [course, list] = await Promise.all([getCourse(courseId), listEnrollmentsByCourse(courseId)]);
+    const [course, list, people] = await Promise.all([getCourse(courseId), listEnrollmentsByCourse(courseId), listAllParticipants()]);
     document.getElementById('course-name').textContent = course.name;
     document.getElementById('course-description').textContent = course.description;
     document.getElementById('course-stats').textContent =
@@ -58,6 +87,7 @@ async function load() {
     document.getElementById('enrollments-panel').hidden = false;
     statusEl.textContent = '';
     renderEnrollments(list);
+    renderEnrollForm(course, list, people);
   } catch (err) {
     statusEl.textContent = err.status === 404
       ? 'Este curso não existe. Volte à lista e escolha outro.'
