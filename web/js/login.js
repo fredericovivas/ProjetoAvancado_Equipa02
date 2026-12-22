@@ -1,11 +1,9 @@
 // Login simulado. Será substituído pela chamada a POST /auth/login da API.
 import { homeFor } from './session.js';
 import { login } from './services/usersService.js';
-import { REGISTO_PUBLICO } from './config.js';
 
 
 const form = document.getElementById('login-form');
-document.getElementById('registo-link').hidden = !REGISTO_PUBLICO;
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -16,6 +14,10 @@ form.addEventListener('submit', async (event) => {
   if (!email || !password) return;
   try {
     const session = await login(email, password);
+if (session.role !== 'admin') {
+      document.getElementById('password-error').textContent = 'A aplicação web é só para administradores. Use a aplicação móvel.';
+      return;
+    }
 sessionStorage.setItem('session', JSON.stringify(session));
 window.location.href = homeFor(session.role);
   } catch (err) {

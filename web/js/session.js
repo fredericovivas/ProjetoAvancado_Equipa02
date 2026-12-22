@@ -4,7 +4,7 @@ import { enhanceLayout } from './ui.js';
 import { logoutRemote } from './services/apiClient.js';
 
 
-const HOME = { admin: 'painel.html', participant: 'minhas-inscricoes.html' };
+const HOME = { admin: 'painel.html' };
 
 export const homeFor = (role) => HOME[role] || 'index.html';
 

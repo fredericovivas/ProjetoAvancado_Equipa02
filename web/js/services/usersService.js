@@ -35,14 +35,3 @@ export async function createParticipant(data) {
 export async function login(email, password) {
   return toSession(await api('POST', '/auth/login', { email, password }));
 }
-
-// Registo público: POST /auth/registo é uma PROPOSTA, ainda não existe na API (ver REGISTO_PUBLICO em config.js).
-export async function registerUser(data) {
-  if (data.confirm !== data.password) throw { status: 400, errors: { confirm: 'As palavras-passe não coincidem.' } };
-  try {
-    return toSession(await api('POST', '/auth/registo', { nome: data.name.trim(), email: data.email.trim(), password: data.password }));
-  } catch (err) {
-    if (err.status === 404) throw { status: 404, errors: { _: 'O registo de contas ainda não está disponível na API.' } };
-    throw err;
-  }
-}
