@@ -17,5 +17,6 @@ Em PowerShell **de 64 bits, como administrador**, na VM:
 | manual | `api.env.exemplo` | Copiar para `C:\ProjetoAvancado\config\api.env` |
 | 4 | `04-tarefa-agendada.ps1` | Cria a tarefa que arranca a API com o Windows |
 | qualquer altura | `05-estado.ps1` | Mostra o estado da tarefa, o dono do processo e o registo |
+| qualquer altura | `06-copia-seguranca.ps1` | Cria e verifica uma cópia de segurança da base de dados |
 
 Estes scripts reúnem os comandos que foram executados e verificados um a um na VM; ainda não foram corridos como ficheiros completos.
