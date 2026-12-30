@@ -100,11 +100,38 @@ Get-Content C:\ProjetoAvancado\logs\api.log -Encoding UTF8 -Tail 20
 
 ## Cópia de segurança
 
-A API traz `npm run backup`, que usa `BACKUP_DIR` (`C:/ProjetoAvancado/backup`), e `npm run verificar-copia -- <ficheiro>`. **Estado: a testar na VM (T21).** Não se copia o `.db` à mão com a API a correr.
+A API traz o script `scripts/backup.js`, que cria uma cópia consistente da base de dados (`VACUUM INTO`) **mesmo com a API a correr**. A cópia vai para `BACKUP_DIR` (`C:\ProjetoAvancado\backup`, só acessível a `Administrators` e `SYSTEM`) com o nome `cursos-AAAA-MM-DDTHH-mm-ss-mmmZ.db` (hora UTC).
+
+Na VM, em PowerShell de 64 bits como administrador (script: `infrastructure/06-copia-seguranca.ps1`):
+
+```powershell
+cd C:\ProjetoAvancado\api
+node --env-file=C:\ProjetoAvancado\config\api.env scripts\backup.js
+$copia = (Get-ChildItem C:\ProjetoAvancado\backup\cursos-*.db | Sort-Object LastWriteTime | Select-Object -Last 1).FullName
+node scripts\verificar-copia.js $copia
+```
+
+Usa-se o `node` diretamente, e não `npm run backup`, porque este procura um `.env` na pasta da API e a configuração está em `config\api.env`. O `verificar-copia.js` mostra a integridade, as violações de chaves estrangeiras e as contagens de utilizadores, cursos e inscrições. **Nunca se copia o ficheiro `.db` à mão com a API a correr.** A cópia não está agendada (fica como melhoria: uma tarefa diária).
 
 ## Recuperação de dados
 
-Parar a API, retirar `cursos.db`, `-wal` e `-shm`, copiar a cópia para `DB_PATH`, verificar e arrancar. **Estado: a repetir na VM (T21, CT12).**
+Procedimento **testado na VM a 29/12/2026** (CT12). Em PowerShell de 64 bits como administrador, na pasta `C:\ProjetoAvancado\api`:
+
+```powershell
+# 1. Parar a API
+Stop-ScheduledTask -TaskName "API-Cursos"
+# 2. Pôr de lado a base atual (não apagar), incluindo os ficheiros -wal e -shm
+New-Item -ItemType Directory -Force C:\ProjetoAvancado\backup\_antes-da-recuperacao | Out-Null
+Move-Item "C:\ProjetoAvancado\db\cursos.db*" C:\ProjetoAvancado\backup\_antes-da-recuperacao\
+# 3. Repor a cópia mais recente e verificá-la
+$copia = (Get-ChildItem C:\ProjetoAvancado\backup\cursos-*.db | Sort-Object LastWriteTime | Select-Object -Last 1).FullName
+Copy-Item $copia C:\ProjetoAvancado\db\cursos.db
+node scripts\verificar-copia.js C:\ProjetoAvancado\db\cursos.db
+# 4. Arrancar a API
+Start-ScheduledTask -TaskName "API-Cursos"
+```
+
+Resultado do teste: depois de a base ter sido retirada (pasta `db` vazia), a cópia foi reposta com `integridade ok`, 0 violações, 6 utilizadores e 7 cursos (iguais aos de antes); o ficheiro herdou as permissões da pasta (`svc_api` com Modificar); a API arrancou como `svc_api` e o login de um participante de exemplo funcionou. **Se a API arrancar com `db\` vazia, cria uma base nova e vazia sem avisar**, por isso a ordem dos passos é importante.
 
 ## Verificação
 
@@ -115,6 +142,7 @@ Parar a API, retirar `cursos.db`, `-wal` e `-shm`, copiar a cópia para `DB_PATH
 | Telemóvel chega à API | Abrir o mesmo endereço no telemóvel | Aviso do certificado e a mesma mensagem |
 | Arranque automático | Reiniciar a VM sem iniciar sessão e repetir o teste | Resposta cerca de 20 s depois do arranque |
 | Conta sem privilégios | Dono do processo `node` | `svc_api` |
+| Cópia e recuperação (CT12) | Cópia, retirar a base, repor a cópia, `verificar-copia.js` e login | Contagens iguais, `integridade ok` e login com sucesso |
 | Permissões mínimas | `runas /user:PA-G02-SRV\svc_api powershell` e escrever em `config` e `backup` | Acesso negado |
 
 Tempo de um login (VM, 4 GB): cerca de 1,9 s o primeiro e 0,6 a 0,7 s os seguintes.
@@ -129,7 +157,7 @@ Tempo de um login (VM, 4 GB): cerca de 1,9 s o primeiro e 0,6 a 0,7 s os seguint
 
 ## Riscos operacionais e mitigação
 
-- **Perda do ficheiro da base de dados:** cópias regulares e verificadas; snapshots da VM.
+- **Perda do ficheiro da base de dados:** cópias verificadas e recuperação testada (CT12); snapshots da VM.
 - **Certificado a expirar ou IP diferente:** refazer o certificado (secção *Mudar de rede*).
 - **Rede da demonstração isola os aparelhos:** testar antes; plano B com NAT e reencaminhamento da porta 3443.
 - **Versão do Node diferente:** correr `npm test` antes de usar.
