@@ -1,3 +1,4 @@
+import { bindDialog } from './ui.js';
 import { requireSession } from './session.js';
 import { listParticipants, createParticipant } from './services/usersService.js';
 import { bindSearch, makeSortable, notify } from './ui.js';
@@ -52,3 +53,6 @@ form.addEventListener('submit', async (event) => {
 
 makeSortable(document.getElementById('users-table'));
 await load();
+const dialog = bindDialog('participant-dialog');
+document.getElementById('new-btn').addEventListener('click', () => dialog.showModal());
+document.getElementById('participant-form').addEventListener('reset', () => dialog.close());

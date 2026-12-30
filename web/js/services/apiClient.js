@@ -33,9 +33,13 @@ export async function api(method, path, body) {
       method,
       headers: { 'Content-Type': 'application/json', ...(session?.token && { Authorization: `Bearer ${session.token}` }) },
       body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(10000),
     });
-  } catch {
-    throw { status: 0, errors: { _: 'Sem ligação ao servidor. Verifique a rede e tente novamente.' } };
+  } catch (erro) {
+    const message = erro.name === 'TimeoutError'
+      ? 'O servidor demorou demasiado a responder. Tente novamente.'
+      : 'Sem ligação ao servidor. Verifique a rede e tente novamente.';
+    throw { status: 0, errors: { _: message } };
   }
   const data = response.status === 204 ? null : await response.json().catch(() => null);
   if (!response.ok) {

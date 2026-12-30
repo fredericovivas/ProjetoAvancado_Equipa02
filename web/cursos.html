@@ -16,7 +16,7 @@
 
   <main class="wrap">
     <section class="panel">
-      <h2>Cursos</h2>
+      <div class="head"><h1>Cursos</h1><button type="button" id="new-btn">Novo curso</button></div>
       <div class="filters">
         <div>
           <label for="filter-type">Tipo de curso</label>
@@ -26,21 +26,21 @@
             <option value="ctesp">CTeSP</option>
           </select>
         </div>
-        <div class="grow"><label for="search">Pesquisar</label><input id="search" type="search" placeholder="Nome ou descrição"></div>
+        <div class="grow"><label for="search">Pesquisar</label><input id="search" type="search" placeholder="Nome do curso"></div>
       </div>
       <p id="status" class="muted" role="status">A carregar cursos…</p>
       <div class="scroll">
         <table>
           <thead>
-            <tr><th>Nome</th><th>Descrição</th><th class="num">Capacidade</th><th class="num">Inscritos</th><th class="num">Vagas</th><th></th></tr>
+            <tr><th>Nome</th><th class="num">Ocupação</th><th></th></tr>
           </thead>
           <tbody id="courses-body"></tbody>
         </table>
       </div>
     </section>
 
-    <section class="panel">
-      <h2 id="form-title">Novo curso</h2>
+    <dialog id="course-dialog">
+<h2 id="form-title">Novo curso</h2>
       <form id="course-form" novalidate>
         <input type="hidden" id="course-id">
 
@@ -64,12 +64,13 @@
         <input id="capacity" name="capacity" type="number" min="1" step="1">
         <p class="error" id="capacity-error" role="alert"></p>
 
-        <div class="row">
+        <p class="error" id="form-error" role="alert"></p>
+<div class="row">
           <button type="submit" id="submit-btn">Criar curso</button>
-          <button type="button" id="cancel-btn" class="ghost" hidden>Cancelar edição</button>
+          <button type="button" class="ghost" data-close>Cancelar</button>
         </div>
       </form>
-    </section>
+</dialog>
   </main>
   <script type="module" src="js/cursos.js"></script>
 </body>

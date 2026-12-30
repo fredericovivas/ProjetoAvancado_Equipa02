@@ -1,6 +1,6 @@
 import { requireSession } from './session.js';
 import { listCourses, createCourse, updateCourse } from './services/coursesService.js';
-import { notify, bindSearch } from './ui.js';
+import { notify, bindSearch, bindDialog } from './ui.js';
 import { semTipo } from './services/apiClient.js';
 
 requireSession();
@@ -13,6 +13,7 @@ const form = document.getElementById('course-form');
 const f = form.elements;
 const fields = ['name', 'type', 'description', 'capacity'];
 let courses = [];
+const dialog = bindDialog('course-dialog');
 if (semTipo()) { // a API ainda não tem tipo de curso: esconder filtro e campo
   filter.parentElement.hidden = true;
   for (const el of document.querySelectorAll('label[for="type"], #type, #type-error')) el.hidden = true;
@@ -33,8 +34,7 @@ function courseRow(c) {
   link.href = `curso.html?id=${c.id}`;
   link.textContent = c.name;
   nameCell.append(link);
-  tr.append(nameCell, cell(c.description), cell(c.capacity, 'num'), cell(c.enrolled, 'num'),
-    cell(c.vacancies === 0 ? 'Completo' : c.vacancies, c.vacancies === 0 ? 'num full' : 'num'));
+  tr.append(nameCell, cell(c.vacancies === 0 ? `${c.enrolled} / ${c.capacity} · completo` : `${c.enrolled} / ${c.capacity}`, c.vacancies === 0 ? 'num full' : 'num'));
   const actions = document.createElement('td');
   const edit = document.createElement('button');
   edit.type = 'button';
@@ -56,7 +56,7 @@ function render() {
     const headRow = document.createElement('tr');
     headRow.className = 'group-row';
     const th = document.createElement('th');
-    th.colSpan = 6;
+    th.colSpan = 3;
     th.className = 'group';
     th.textContent = `${GROUPS[type]} (${group.length})`;
     headRow.append(th);
@@ -66,11 +66,12 @@ function render() {
       shown++;
     }
   }
-  statusEl.textContent = shown ? '' : 'Não há cursos deste tipo. Crie o primeiro no formulário abaixo.';
+  statusEl.textContent = shown ? '' : 'Não há cursos deste tipo. Crie o primeiro no botão «Novo curso».';
   refreshSearch();
 }
 
 function showErrors(errors = {}) {
+  document.getElementById('form-error').textContent = errors._ && !fields.some((n) => errors[n]) ? errors._ : '';
   for (const name of fields) document.getElementById(`${name}-error`).textContent = errors[name] || '';
 }
 
@@ -79,8 +80,8 @@ function startEdit(course) {
   for (const name of fields) f[name].value = course[name];
   document.getElementById('form-title').textContent = 'Editar curso';
   document.getElementById('submit-btn').textContent = 'Guardar alterações';
-  document.getElementById('cancel-btn').hidden = false;
   showErrors();
+  dialog.showModal();
   f.name.focus();
 }
 
@@ -89,7 +90,6 @@ function resetForm() {
   document.getElementById('course-id').value = '';
   document.getElementById('form-title').textContent = 'Novo curso';
   document.getElementById('submit-btn').textContent = 'Criar curso';
-  document.getElementById('cancel-btn').hidden = true;
   showErrors();
 }
 
@@ -103,7 +103,7 @@ async function load() {
 }
 
 filter.addEventListener('change', render);
-document.getElementById('cancel-btn').addEventListener('click', resetForm);
+document.getElementById('new-btn').addEventListener('click', () => { resetForm(); dialog.showModal(); });
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -111,12 +111,11 @@ form.addEventListener('submit', async (event) => {
   const id = Number(document.getElementById('course-id').value);
   try {
     if (id) await updateCourse(id, data); else await createCourse(data);
-    resetForm();
+    dialog.close();
     await load();
     notify(id ? 'Curso atualizado.' : 'Curso criado.');
   } catch (err) {
     showErrors(err.errors);
-    notify('Corrija os campos assinalados.', 'error');
   }
 });
 
