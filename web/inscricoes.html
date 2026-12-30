@@ -15,10 +15,9 @@
   </header>
   <main class="wrap">
     <section class="panel">
-      <h2>Inscrições</h2>
+      <div class="head"><h1>Inscrições</h1><button type="button" id="new-btn">Nova inscrição</button></div>
       <div class="filters">
         <div><label for="filter-course">Curso</label><select id="filter-course"><option value="">Todos</option></select></div>
-        <div><label for="filter-user">Participante</label><select id="filter-user"><option value="">Todos</option></select></div>
         <div class="grow"><label for="search">Pesquisar</label><input id="search" type="search" placeholder="Participante ou curso"></div>
       </div>
       <p id="status" class="muted" role="status">A carregar inscrições…</p>
@@ -30,6 +29,11 @@
       </div>
     </section>
   </main>
+<dialog id="new-dialog"><h2>Nova inscrição</h2><form id="new-form">
+<label for="new-course">Curso</label><select id="new-course" required></select>
+<label for="new-user">Participante</label><select id="new-user" required></select>
+<p class="error" id="new-error" role="alert"></p>
+<div class="row"><button type="submit">Inscrever</button><button type="button" class="ghost" data-close>Cancelar</button></div></form></dialog>
   <script type="module" src="js/inscricoes.js"></script>
 </body>
 </html>

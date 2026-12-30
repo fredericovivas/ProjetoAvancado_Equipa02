@@ -85,3 +85,9 @@ export function makeSortable(table) {
     });
   });
 }
+// Janela de formulário: os botões com data-close fecham-na.
+export function bindDialog(id) {
+  const dialog = document.getElementById(id);
+  for (const b of dialog.querySelectorAll('[data-close]')) b.addEventListener('click', () => dialog.close());
+  return dialog;
+}

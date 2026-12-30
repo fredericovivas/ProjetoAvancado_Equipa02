@@ -28,21 +28,16 @@ function kpi(label, value, note) {
 try {
   const [courses, participants, enrollments] = await Promise.all([listCourses(), listParticipants(), listEnrollments()]);
   const count = (type) => courses.filter((c) => c.type === type).length;
-  const capacity = courses.reduce((sum, c) => sum + c.capacity, 0);
-  const enrolled = courses.reduce((sum, c) => sum + c.enrolled, 0);
-  const full = courses.filter((c) => c.vacancies === 0).length;
 
   document.getElementById('kpis').append(
     kpi('Cursos', courses.length, semTipo() ? '' : `${count('licenciatura')} licenciaturas · ${count('ctesp')} CTeSP`),
     kpi('Participantes', participants.length),
     kpi('Inscrições', enrollments.length),
-    kpi('Ocupação global', capacity ? `${Math.round((enrolled / capacity) * 100)}%` : '0%', `${enrolled} de ${capacity} vagas`),
-    kpi('Cursos completos', full),
   );
 
   const list = document.getElementById('occupancy');
   const byOccupancy = [...courses].sort((a, b) => b.enrolled / b.capacity - a.enrolled / a.capacity);
-  for (const c of byOccupancy) {
+  for (const c of byOccupancy.filter((x) => x.enrolled / x.capacity >= 0.8)) {
     const li = document.createElement('li');
     const head = document.createElement('div');
     head.className = 'occ-head';
@@ -62,7 +57,7 @@ try {
     list.append(li);
   }
   document.getElementById('occupancy-panel').hidden = false;
-  statusEl.textContent = '';
+  statusEl.textContent = list.children.length ? '' : 'Nenhum curso está perto de esgotar.';
 } catch {
   statusEl.textContent = 'Não foi possível carregar o painel. Tente novamente dentro de instantes.';
 }

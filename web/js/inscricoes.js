@@ -1,15 +1,14 @@
 import { requireSession } from './session.js';
 import { listCourses } from './services/coursesService.js';
 import { listParticipants } from './services/usersService.js';
-import { listEnrollments, cancelEnrollment } from './services/enrollmentsService.js';
-import { notify, bindSearch, makeSortable } from './ui.js';
+import { listEnrollments, cancelEnrollment, createEnrollment } from './services/enrollmentsService.js';
+import { notify, bindSearch, makeSortable, bindDialog } from './ui.js';
 
 requireSession();
 
 const body = document.getElementById('enrollments-body');
 const statusEl = document.getElementById('status');
 const courseSelect = document.getElementById('filter-course');
-const userSelect = document.getElementById('filter-user');
 const refreshSearch = bindSearch(document.getElementById('search'), body, statusEl);
 makeSortable(document.getElementById('enrollments-table'));
 
@@ -30,7 +29,7 @@ function fillSelect(select, items) {
 
 async function load() {
   try {
-    const list = await listEnrollments({ courseId: Number(courseSelect.value) || undefined, userId: Number(userSelect.value) || undefined });
+    const list = await listEnrollments({ courseId: Number(courseSelect.value) || undefined });
     body.replaceChildren();
     for (const e of list) {
       const tr = document.createElement('tr');
@@ -64,10 +63,25 @@ async function load() {
 try {
   const [courses, users] = await Promise.all([listCourses(), listParticipants()]);
   fillSelect(courseSelect, courses);
-  fillSelect(userSelect, users);
+  fillSelect(document.getElementById('new-course'), courses.filter((c) => c.vacancies > 0));
+  fillSelect(document.getElementById('new-user'), users);
 } catch {
   statusEl.textContent = 'Não foi possível carregar os filtros. Recarregue a página.';
 }
 courseSelect.addEventListener('change', load);
-userSelect.addEventListener('change', load);
+const dialog = bindDialog('new-dialog');
+const newForm = document.getElementById('new-form');
+const newError = document.getElementById('new-error');
+document.getElementById('new-btn').addEventListener('click', () => { newForm.reset(); newError.textContent = ''; dialog.showModal(); });
+newForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  try {
+    await createEnrollment(Number(newForm.elements['new-course'].value), Number(newForm.elements['new-user'].value));
+    dialog.close();
+    await load();
+    notify('Inscrição registada.');
+  } catch (err) {
+    newError.textContent = err.errors?._ || 'Não foi possível inscrever.';
+  }
+});
 load();
